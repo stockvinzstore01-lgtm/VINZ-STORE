@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VINZ STORE - Joki Mobile Legends</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: #eee; margin:0; padding:0 }
+    header { background:#1f1f1f; padding:20px; text-align:center }
+    header .logo { width:180px; height:auto; margin-bottom:10px; filter: drop-shadow(0 0 15px #00bfff) }
+    header .subtitle { font-size:1rem; color:#ccc; margin-top:5px; letter-spacing:1px }
+    main { max-width:1000px; margin:20px auto; padding:0 20px 40px }
+    .rank-card { background:#222; border-radius:12px; margin-bottom:20px; padding:15px; display:flex; align-items:center; gap:20px; box-shadow:0 0 10px #00bfff44; transition: transform .25s }
+    .rank-card:hover { transform:scale(1.03); box-shadow:0 0 20px #00bfffaa }
+    .rank-image { width:120px; height:120px; flex-shrink:0; border-radius:16px; object-fit:cover; filter: drop-shadow(0 0 6px #00bfff) }
+    .rank-info h2 { margin:0 0 8px; font-size:1.4rem; color:#00bfff; text-shadow:0 0 5px #00bfff }
+    .rank-info p { margin:4px 0; font-size:1rem; color:#ccc }
+    label { display:block; margin-top:10px; font-weight:600; color:#00bfff }
+    input[type=number] { width:120px; padding:6px 8px; font-size:1rem; border-radius:6px; border:none; outline:none; margin-top:4px }
+    .price { font-weight:700; font-size:1.1rem; margin-top:6px; color:#00ff99; text-shadow:0 0 5px #00ff99 }
+    .total-price { margin-top:8px; font-size:1.2rem; font-weight:700; color:#ffcc00; text-shadow:0 0 5px #ffcc00 }
+    .wa-button { margin-top:15px; background:#25d366; color:white; border:none; padding:12px 20px; font-size:1.1rem; font-weight:700; border-radius:30px; cursor:pointer; box-shadow:0 0 10px #25d366aa; text-decoration:none; display:inline-flex; align-items:center; gap:10px }
+    footer { text-align:center; padding:15px; font-size:.9rem; color:#555; background:#1f1f1f; margin-top:40px }
+    @media (max-width:600px) { .rank-card { flex-direction:column; align-items:flex-start } .rank-image { width:100%; height:auto } }
+  </style>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+</head>
+<body>
+  <header>
+    <img src="images/logo.svg" alt="VINZ STORE Logo" class="logo" onerror="this.style.display='none'">
+    <div class="subtitle">Joki Mobile Legends</div>
+  </header>
+
+  <main>
+    <p>Jika ada kalah, kami akan ganti 2 bintang.</p>
+    <div id="rank-container"></div>
+  </main>
+
+  <footer>&copy; 2024 VINZ STORE | WhatsApp: +62 877 5435 6141</footer>
+
+  <script>
+    const ranks = [
+      {name:"Epic 5 → Epic 1", maxStars:25, pricePerStar:5000, img:"images/epic.svg", desc:"Harga 5.000 per bintang, maksimal 25 bintang"},
+      {name:"Legend 5 → Legend 1", maxStars:25, pricePerStar:7000, img:"images/legend.svg", desc:"Harga 7.000 per bintang, maksimal 25 bintang"},
+      {name:"Mythic 1 bintang", maxStars:20, pricePerStar:10000, img:"images/mythic.svg", desc:"Harga 10.000 per bintang, maksimal 20 bintang"},
+      {name:"Honor 1 bintang", maxStars:25, pricePerStar:12000, img:"images/honor.svg", desc:"Harga 12.000 per bintang, maksimal 25 bintang"},
+      {name:"Glory 1 bintang", maxStars:50, pricePerStar:14000, img:"images/glory.svg", desc:"Harga 14.000 per bintang, maksimal 50 bintang"},
+      {name:"Immortal 1 bintang", maxStars:100, pricePerStar:17000, img:"images/immortal.svg", desc:"Harga 17.000 per bintang, maksimal 100 bintang"},
+      {name:"Immortal Max 1000 bintang", maxStars:1000, pricePerStar:17000, img:"images/immortal.svg", desc:"Harga 17.000 per bintang, maksimal 1000 bintang"}
+    ];
+
+    const waNumber = "+6287754356141";
+    const container = document.getElementById("rank-container");
+
+    ranks.forEach((rank, index) => {
+      const card = document.createElement("div");
+      card.className = "rank-card";
+      card.innerHTML = `
+        <img src="${rank.img}" alt="${rank.name}" class="rank-image" />
+        <div class="rank-info">
+          <h2>${rank.name}</h2>
+          <p>${rank.desc}</p>
+          <label for="stars-${index}">Jumlah bintang (max ${rank.maxStars}):</label>
+          <input type="number" id="stars-${index}" min="1" max="${rank.maxStars}" value="1" />
+          <div class="price">Harga per bintang: Rp ${rank.pricePerStar.toLocaleString()}</div>
+          <div class="total-price" id="total-${index}">Total harga: Rp ${rank.pricePerStar.toLocaleString()}</div>
+          <a href="#" class="wa-button" id="wa-btn-${index}">Pesan via WhatsApp</a>
+        </div>
+      `;
+      container.appendChild(card);
+
+      const inputStars = card.querySelector(`#stars-${index}`);
+      const totalPriceEl = card.querySelector(`#total-${index}`);
+      const waBtn = card.querySelector(`#wa-btn-${index}`);
+
+      function updateTotal() {
+        let stars = parseInt(inputStars.value);
+        if (isNaN(stars) || stars < 1) stars = 1;
+        if (stars > rank.maxStars) stars = rank.maxStars;
+        inputStars.value = stars;
+        const total = stars * rank.pricePerStar;
+        totalPriceEl.textContent = `Total harga: Rp ${total.toLocaleString()}`;
+      }
+
+      inputStars.addEventListener("input", updateTotal);
+      updateTotal();
+
+      waBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const stars = inputStars.value;
+        const message = encodeURIComponent(`Halo VINZ STORE, saya ingin memesan joki Mobile Legends untuk rank ${rank.name} dengan ${stars} bintang.\n\nJika ada kalah, saya paham akan diganti 2 bintang.`);
+        const waLink = `https://wa.me/${waNumber.replace(/\D/g, '')}?text=${message}`;
+        window.open(waLink, "_blank");
+      });
+    });
+  </script>
+</body>
+</html>
